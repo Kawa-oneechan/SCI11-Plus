@@ -227,7 +227,8 @@ global void NextSync(Obj *theSync)
 	if (syncHandle == NULL || syncIndex == (uword)-1)
 		return;
 	dp = *syncHandle;
-	tsync.time = *(dp + (syncIndex++)) + *(dp + (syncIndex++)) * 256;
+	tsync.time = *(dp + syncIndex) + *(dp + syncIndex + 1) * 256;
+	syncIndex += 2;
 	if (tsync.time == (uword)-1)
 	{
 		StopSync();
@@ -246,7 +247,10 @@ global void NextSync(Obj *theSync)
 		syncIndex = tsync.cue = (unsigned)-1; //KAWA WAS HERE
 	}
 	else
-		tsync.cue = *(dp+(syncIndex++)) + *(dp + (syncIndex++)) * 256;
+	{
+		tsync.cue = *(dp + syncIndex) + *(dp + syncIndex + 1) * 256;
+		syncIndex += 2;
+	}
 	IndexedProp(theSync, syncTime) = tsync.time + locCnt;
 	IndexedProp(theSync, syncCue) = tsync.cue;
 }
